@@ -227,7 +227,7 @@ jobs:
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
-            gh release edit "$TAG" --draft --prerelease --title "$TITLE" --notes-file RELEASE-NOTES-v3.1.2.md
+            gh release edit "$TAG" --draft --prerelease --title "$TITLE" --notes 'Private production-environment bug-test build. See the README and verification files in the complete handoff bundle.'
           else
-            gh release create "$TAG" "${ASSETS[@]}" --draft --prerelease --target "$GITHUB_SHA" --title "$TITLE" --notes-file RELEASE-NOTES-v3.1.2.md
+            gh release create "$TAG" "${ASSETS[@]}" --draft --prerelease --target "$GITHUB_SHA" --title "$TITLE" --notes 'Private production-environment bug-test build. See the README and verification files in the complete handoff bundle.'
           fi
