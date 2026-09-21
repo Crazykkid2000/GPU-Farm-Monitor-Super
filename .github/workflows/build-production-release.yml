@@ -1,0 +1,149 @@
+name: Build production test installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-client
+    steps:
+      - uses: actions/checkout@v4
+      - name: Expand one-time browser bootstrap source
+        working-directory: .
+        run: |
+          if [ -f GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64 ]; then
+            base64 --decode GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64 | tar -xJf -
+          elif [ -f GPU-Farm-Monitor-Source-3.1.2.zip ]; then
+            unzip -o GPU-Farm-Monitor-Source-3.1.2.zip -d .
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Build and inspect installable APK
+        run: |
+          gradle --no-daemon clean assembleDebug
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/apk-verification.txt
+          VERSION="$(sed -n 's/^Version \([0-9][0-9.]*\).*/\1/p' ../VERSION.txt | head -n 1)"
+          test -n "$VERSION"
+          mkdir -p ../release/android
+          cp app/build/outputs/apk/debug/app-debug.apk "../release/android/GPU-Farm-Monitor-Client-$VERSION-Android.apk"
+          cp app/build/outputs/apk/debug/apk-verification.txt ../release/android/android-apk-verification.txt
+          sha256sum "../release/android/GPU-Farm-Monitor-Client-$VERSION-Android.apk" > "../release/android/GPU-Farm-Monitor-Client-$VERSION-Android.apk.sha256"
+      - name: Build self-contained Ubuntu host and client packages
+        working-directory: .
+        run: ./packaging/linux/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-platform-client-bundles
+          path: |
+            release/android/*
+            release/linux/*
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    needs: android
+    runs-on: windows-2022
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Expand one-time browser bootstrap source
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64') {
+            $encoded = Get-Content -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64' -Raw
+            [IO.File]::WriteAllBytes('GPU-Farm-Monitor-Source-3.1.2.tar.xz', [Convert]::FromBase64String($encoded))
+            tar -xJf GPU-Farm-Monitor-Source-3.1.2.tar.xz
+            if ($LASTEXITCODE -ne 0) { throw 'Could not expand the browser bootstrap source.' }
+          } elseif (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.zip') {
+            Expand-Archive -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.zip' -DestinationPath . -Force
+          }
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-platform-client-bundles
+          path: release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Locate or install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc)) {
+            choco install innosetup --no-progress --yes
+          }
+          if (-not (Test-Path -LiteralPath $iscc)) {
+            throw 'Inno Setup 6 compiler was not installed.'
+          }
+          "GPUFARM_ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Freeze, wrap, install-test, and uninstall-test
+        shell: pwsh
+        env:
+          GPUFARM_BUILD_PYTHON: ${{ env.pythonLocation }}\python.exe
+        run: ./packaging/windows/Build-Windows.ps1
+      - name: Validate combined outputs
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath VERSION.txt | Select-String '^Version ' | Select-Object -First 1).Line.Split(' ')[1]
+          $required = @(
+            "release/windows/GPU-Farm-Monitor-Setup-$version-x64.exe",
+            "release/windows/GPU-Farm-Monitor-Client-Setup-$version-x64.exe",
+            "release/android/GPU-Farm-Monitor-Client-$version-Android.apk",
+            "release/linux/gpu-farm-monitor_$($version)_amd64.deb",
+            "release/linux/gpu-farm-monitor-client_$($version)_amd64.deb",
+            'release/windows/windows-installer-verification.json'
+          )
+          foreach ($path in $required) {
+            if (-not (Test-Path -LiteralPath $path)) { throw "Missing release output: $path" }
+          }
+          Get-Content -LiteralPath release/windows/windows-installer-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GPU-Farm-Monitor-3.1.2-Production-Test-Installers
+          path: |
+            release/windows/*
+            release/android/*
+            release/linux/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-tested-source:
+    needs: windows
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace bootstrap archive with tested source tree
+        run: |
+          if [ -f GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64 ]; then
+            base64 --decode GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64 | tar -xJf -
+            rm GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64
+          elif [ -f GPU-Farm-Monitor-Source-3.1.2.zip ]; then
+            unzip -o GPU-Farm-Monitor-Source-3.1.2.zip -d .
+            rm GPU-Farm-Monitor-Source-3.1.2.zip
+          else
+            echo 'Source tree is already expanded.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Import tested GPU Farm Monitor Super 3.1.2 source'
+          git push origin HEAD:main
