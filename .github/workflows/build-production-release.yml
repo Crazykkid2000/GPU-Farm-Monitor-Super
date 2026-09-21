@@ -102,6 +102,7 @@ jobs:
       - name: Freeze, wrap, install-test, and uninstall-test
         shell: pwsh
         env:
+          GH_TOKEN: ${{ github.token }}
           GPUFARM_BUILD_PYTHON: ${{ env.pythonLocation }}\python.exe
         run: ./packaging/windows/Build-Windows.ps1
       - name: Validate combined outputs
