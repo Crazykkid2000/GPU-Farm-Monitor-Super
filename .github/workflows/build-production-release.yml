@@ -22,10 +22,10 @@ jobs:
       - name: Expand one-time browser bootstrap source
         working-directory: .
         run: |
-          if [ -f GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64 ]; then
-            base64 --decode GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64 | tar -xJf -
-          elif [ -f GPU-Farm-Monitor-Source-3.1.6.zip ]; then
-            unzip -o GPU-Farm-Monitor-Source-3.1.6.zip -d .
+          if [ -f GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64 ]; then
+            base64 --decode GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64 | tar -xJf -
+          elif [ -f GPU-Farm-Monitor-Source-3.2.0.zip ]; then
+            unzip -o GPU-Farm-Monitor-Source-3.2.0.zip -d .
           fi
       - uses: actions/setup-java@v5
         with:
@@ -70,15 +70,15 @@ jobs:
       - name: Expand one-time browser bootstrap source
         shell: pwsh
         run: |
-          if (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64') {
-            $encoded = Get-Content -LiteralPath 'GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64' -Raw
-            [IO.File]::WriteAllBytes('GPU-Farm-Monitor-Source-3.1.6.tar.xz', [Convert]::FromBase64String($encoded))
-            7z x -y GPU-Farm-Monitor-Source-3.1.6.tar.xz
+          if (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64') {
+            $encoded = Get-Content -LiteralPath 'GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64' -Raw
+            [IO.File]::WriteAllBytes('GPU-Farm-Monitor-Source-3.2.0.tar.xz', [Convert]::FromBase64String($encoded))
+            7z x -y GPU-Farm-Monitor-Source-3.2.0.tar.xz
             if ($LASTEXITCODE -ne 0) { throw 'Could not decompress the browser bootstrap source.' }
-            7z x -y GPU-Farm-Monitor-Source-3.1.6.tar
+            7z x -y GPU-Farm-Monitor-Source-3.2.0.tar
             if ($LASTEXITCODE -ne 0) { throw 'Could not expand the browser bootstrap source.' }
-          } elseif (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.1.6.zip') {
-            Expand-Archive -LiteralPath 'GPU-Farm-Monitor-Source-3.1.6.zip' -DestinationPath . -Force
+          } elseif (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.2.0.zip') {
+            Expand-Archive -LiteralPath 'GPU-Farm-Monitor-Source-3.2.0.zip' -DestinationPath . -Force
           }
       - uses: actions/download-artifact@v4
         with:
@@ -122,7 +122,7 @@ jobs:
           Get-Content -LiteralPath release/windows/windows-installer-verification.json
       - uses: actions/upload-artifact@v4
         with:
-          name: GPU-Farm-Monitor-3.1.6-Production-Test-Installers
+          name: GPU-Farm-Monitor-3.2.0-Production-Test-Installers
           path: |
             release/windows/*
             release/android/*
@@ -131,30 +131,30 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: GPU-Farm-Monitor-3.1.6-Windows-Host-Installer
+          name: GPU-Farm-Monitor-3.2.0-Windows-Host-Installer
           path: |
-            release/windows/GPU-Farm-Monitor-Setup-3.1.6-x64.exe
-            release/windows/GPU-Farm-Monitor-Setup-3.1.6-x64.exe.sha256
+            release/windows/GPU-Farm-Monitor-Setup-3.2.0-x64.exe
+            release/windows/GPU-Farm-Monitor-Setup-3.2.0-x64.exe.sha256
             release/windows/windows-install-verification.log
             release/windows/windows-installer-verification.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: GPU-Farm-Monitor-3.1.6-Windows-Client-Installer
+          name: GPU-Farm-Monitor-3.2.0-Windows-Client-Installer
           path: |
-            release/windows/GPU-Farm-Monitor-Client-Setup-3.1.6-x64.exe
-            release/windows/GPU-Farm-Monitor-Client-Setup-3.1.6-x64.exe.sha256
+            release/windows/GPU-Farm-Monitor-Client-Setup-3.2.0-x64.exe
+            release/windows/GPU-Farm-Monitor-Client-Setup-3.2.0-x64.exe.sha256
             release/windows/windows-client-install-verification.log
             release/windows/windows-installer-verification.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: GPU-Farm-Monitor-3.1.6-Android-Installer
+          name: GPU-Farm-Monitor-3.2.0-Android-Installer
           path: |
-            release/android/GPU-Farm-Monitor-Client-3.1.6-Android.apk
-            release/android/GPU-Farm-Monitor-Client-3.1.6-Android.apk.sha256
+            release/android/GPU-Farm-Monitor-Client-3.2.0-Android.apk
+            release/android/GPU-Farm-Monitor-Client-3.2.0-Android.apk.sha256
             release/android/android-apk-verification.txt
           if-no-files-found: error
           retention-days: 14
@@ -166,18 +166,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Expand the exact tested source tree
         run: |
-          if [ -f GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64 ]; then
-            base64 --decode GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64 | tar -xJf -
-            rm GPU-Farm-Monitor-Source-3.1.6.tar.xz.b64
-          elif [ -f GPU-Farm-Monitor-Source-3.1.6.zip ]; then
-            unzip -o GPU-Farm-Monitor-Source-3.1.6.zip -d .
-            rm GPU-Farm-Monitor-Source-3.1.6.zip
+          if [ -f GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64 ]; then
+            base64 --decode GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64 | tar -xJf -
+            rm GPU-Farm-Monitor-Source-3.2.0.tar.xz.b64
+          elif [ -f GPU-Farm-Monitor-Source-3.2.0.zip ]; then
+            unzip -o GPU-Farm-Monitor-Source-3.2.0.zip -d .
+            rm GPU-Farm-Monitor-Source-3.2.0.zip
           else
             echo 'Source tree is already expanded.'
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: GPU-Farm-Monitor-3.1.6-Tested-Source
+          name: GPU-Farm-Monitor-3.2.0-Tested-Source
           path: |
             .github/
             android-client/
@@ -201,29 +201,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: GPU-Farm-Monitor-3.1.6-Production-Test-Installers
+          name: GPU-Farm-Monitor-3.2.0-Production-Test-Installers
           path: release
       - name: Package the verified installers for private download
         run: |
           cd release
-          zip -9 -r ../GPU-Farm-Monitor-Super-3.1.6-Production-Test-Installers.zip .
+          zip -9 -r ../GPU-Farm-Monitor-Super-3.2.0-Production-Test-Installers.zip .
           cd ..
-          sha256sum GPU-Farm-Monitor-Super-3.1.6-Production-Test-Installers.zip > GPU-Farm-Monitor-Super-3.1.6-Production-Test-Installers.zip.sha256
+          sha256sum GPU-Farm-Monitor-Super-3.2.0-Production-Test-Installers.zip > GPU-Farm-Monitor-Super-3.2.0-Production-Test-Installers.zip.sha256
       - name: Publish or refresh the private draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG='v3.1.6-production-test'
-          TITLE='GPU Farm Monitor Super v3.1.6 Production Test'
+          TAG='v3.2.0-production-test'
+          TITLE='GPU Farm Monitor Super v3.2.0 Production Test'
           ASSETS=(
-            GPU-Farm-Monitor-Super-3.1.6-Production-Test-Installers.zip
-            GPU-Farm-Monitor-Super-3.1.6-Production-Test-Installers.zip.sha256
-            release/windows/GPU-Farm-Monitor-Setup-3.1.6-x64.exe
-            release/windows/GPU-Farm-Monitor-Setup-3.1.6-x64.exe.sha256
-            release/windows/GPU-Farm-Monitor-Client-Setup-3.1.6-x64.exe
-            release/windows/GPU-Farm-Monitor-Client-Setup-3.1.6-x64.exe.sha256
-            release/android/GPU-Farm-Monitor-Client-3.1.6-Android.apk
-            release/android/GPU-Farm-Monitor-Client-3.1.6-Android.apk.sha256
+            GPU-Farm-Monitor-Super-3.2.0-Production-Test-Installers.zip
+            GPU-Farm-Monitor-Super-3.2.0-Production-Test-Installers.zip.sha256
+            release/windows/GPU-Farm-Monitor-Setup-3.2.0-x64.exe
+            release/windows/GPU-Farm-Monitor-Setup-3.2.0-x64.exe.sha256
+            release/windows/GPU-Farm-Monitor-Client-Setup-3.2.0-x64.exe
+            release/windows/GPU-Farm-Monitor-Client-Setup-3.2.0-x64.exe.sha256
+            release/android/GPU-Farm-Monitor-Client-3.2.0-Android.apk
+            release/android/GPU-Farm-Monitor-Client-3.2.0-Android.apk.sha256
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
