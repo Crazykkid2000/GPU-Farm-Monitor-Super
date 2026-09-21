@@ -72,7 +72,9 @@ jobs:
           if (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64') {
             $encoded = Get-Content -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.tar.xz.b64' -Raw
             [IO.File]::WriteAllBytes('GPU-Farm-Monitor-Source-3.1.2.tar.xz', [Convert]::FromBase64String($encoded))
-            tar -xJf GPU-Farm-Monitor-Source-3.1.2.tar.xz
+            7z x -y GPU-Farm-Monitor-Source-3.1.2.tar.xz
+            if ($LASTEXITCODE -ne 0) { throw 'Could not decompress the browser bootstrap source.' }
+            7z x -y GPU-Farm-Monitor-Source-3.1.2.tar
             if ($LASTEXITCODE -ne 0) { throw 'Could not expand the browser bootstrap source.' }
           } elseif (Test-Path -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.zip') {
             Expand-Archive -LiteralPath 'GPU-Farm-Monitor-Source-3.1.2.zip' -DestinationPath . -Force
