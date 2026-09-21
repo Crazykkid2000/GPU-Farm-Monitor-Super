@@ -193,3 +193,41 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+
+  publish-private-release:
+    needs: windows
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: GPU-Farm-Monitor-3.1.2-Production-Test-Installers
+          path: release
+      - name: Package the verified installers for private download
+        run: |
+          cd release
+          zip -9 -r ../GPU-Farm-Monitor-Super-3.1.2-Production-Test-Installers.zip .
+          cd ..
+          sha256sum GPU-Farm-Monitor-Super-3.1.2-Production-Test-Installers.zip > GPU-Farm-Monitor-Super-3.1.2-Production-Test-Installers.zip.sha256
+      - name: Publish or refresh the private draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG='v3.1.2-production-test'
+          TITLE='GPU Farm Monitor Super v3.1.2 Production Test'
+          ASSETS=(
+            GPU-Farm-Monitor-Super-3.1.2-Production-Test-Installers.zip
+            GPU-Farm-Monitor-Super-3.1.2-Production-Test-Installers.zip.sha256
+            release/windows/GPU-Farm-Monitor-Setup-3.1.2-x64.exe
+            release/windows/GPU-Farm-Monitor-Setup-3.1.2-x64.exe.sha256
+            release/windows/GPU-Farm-Monitor-Client-Setup-3.1.2-x64.exe
+            release/windows/GPU-Farm-Monitor-Client-Setup-3.1.2-x64.exe.sha256
+            release/android/GPU-Farm-Monitor-Client-3.1.2-Android.apk
+            release/android/GPU-Farm-Monitor-Client-3.1.2-Android.apk.sha256
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$TAG" --draft --prerelease --title "$TITLE" --notes-file RELEASE-NOTES-v3.1.2.md
+          else
+            gh release create "$TAG" "${ASSETS[@]}" --draft --prerelease --target "$GITHUB_SHA" --title "$TITLE" --notes-file RELEASE-NOTES-v3.1.2.md
+          fi
