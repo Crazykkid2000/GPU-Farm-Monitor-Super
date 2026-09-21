@@ -1,0 +1,20 @@
+{
+  "version": "3.2.3",
+  "executable": "C:\\Users\\runneradmin\\AppData\\Local\\GPU Farm Monitor Installer Test With Spaces\\client\\GPU Farm Monitor Client.exe",
+  "frozen": true,
+  "checks": {
+    "installed_chat_real_inference": true,
+    "inference_endpoint": "/v1/chat/completions",
+    "copy_and_reopen_history": true,
+    "visible_form_unsaved_connection_save_stable_id": true,
+    "regenerate_new_rename_stop_next_send_clear_delete": true
+  },
+  "not_tested": [
+    "production LAN Qwen/Ornith",
+    "real NVIDIA/AMD GPU telemetry",
+    "production SSH driver/llama/LACT install/uninstall"
+  ],
+  "real_response": "One day, A little girl named Sue. She was very careless, but one sud",
+  "model": "acceptance-B",
+  "ok": true
+}
