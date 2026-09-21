@@ -1,0 +1,53 @@
+{
+  "version": "3.2.2",
+  "executable": "C:\\Users\\runneradmin\\AppData\\Local\\GPU Farm Monitor Installer Test With Spaces\\GPU Farm Monitor.exe",
+  "frozen": true,
+  "checks": {
+    "all_bundled_helpers_and_management_payloads": true,
+    "raw_bundled_gateway_executed": true,
+    "installed_chat_real_inference": true,
+    "inference_endpoint": "/v1/chat/completions",
+    "copy_and_reopen_history": true,
+    "visible_form_unsaved_connection_save_stable_id": true,
+    "reloaded_store_rig_defaults_and_chat_overrides": true,
+    "real_router_unload_load_swap_filtered_models": true,
+    "separate_installed_client_real_inference": true,
+    "regenerate_new_rename_stop_next_send_clear_delete": true
+  },
+  "not_tested": [
+    "production LAN Qwen/Ornith",
+    "real NVIDIA/AMD GPU telemetry",
+    "production SSH driver/llama/LACT install/uninstall"
+  ],
+  "fixture_model_metadata": {
+    "id": "acceptance-A",
+    "object": "model",
+    "created": 1790030049,
+    "owned_by": "llamacpp",
+    "meta": {
+      "vocab_type": true,
+      "n_vocab": 512,
+      "n_ctx": 4096,
+      "n_ctx_train": 4096,
+      "n_embd": 64,
+      "n_params": 292800,
+      "size": 1171200,
+      "ftype": "(guessed) all F32"
+    },
+    "architecture": {
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    }
+  },
+  "old_payload_response": {
+    "status": 400,
+    "body": "{\"error\":{\"code\":400,\"message\":\"model name is missing from the request\",\"type\":\"invalid_request_error\"}}"
+  },
+  "real_response": "One day, A little girl named Sue. She was very careless, but one sud",
+  "model": "acceptance-A",
+  "ok": true
+}
