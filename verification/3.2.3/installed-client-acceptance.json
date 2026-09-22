@@ -6,6 +6,7 @@
     "installed_chat_real_inference": true,
     "inference_endpoint": "/v1/chat/completions",
     "copy_and_reopen_history": true,
+    "chat_composer_visible": true,
     "visible_form_unsaved_connection_save_stable_id": true,
     "regenerate_new_rename_stop_next_send_clear_delete": true
   },

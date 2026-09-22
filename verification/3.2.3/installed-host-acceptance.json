@@ -8,6 +8,7 @@
     "installed_chat_real_inference": true,
     "inference_endpoint": "/v1/chat/completions",
     "copy_and_reopen_history": true,
+    "chat_composer_visible": true,
     "visible_form_unsaved_connection_save_stable_id": true,
     "reloaded_store_rig_defaults_and_chat_overrides": true,
     "public_alias_real_inference_single_model": true,
@@ -24,7 +25,7 @@
   "fixture_model_metadata": {
     "id": "acceptance-A",
     "object": "model",
-    "created": 1790034641,
+    "created": 1790036218,
     "owned_by": "llamacpp",
     "meta": {
       "vocab_type": true,
